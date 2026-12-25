@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حِفظ ساتھی — Hifz Sathi | Quran Recitation Mistake Checker</title>
+  <meta name="description" content="Listen to Holy Quran recitation and highlight missed, substituted, or out-of-order words in Urdu and English." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-brand">
+      <button id="btnMobileMenu" class="icon-btn mobile-menu-btn" type="button" aria-label="Surah Menu">☰</button>
+      <div class="brand-mark" aria-hidden="true">ق</div>
+      <div class="brand-text">
+        <h1 id="txtAppName">حِفظ ساتھی</h1>
+        <p id="txtAppTagline">قرآنِ پاک سننے اور حفظ کی غلطیاں پکڑنے والی ایپ</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnHelp" class="pill-btn" type="button">رہنمائی</button>
+      <button id="btnLang" class="pill-btn" type="button">EN</button>
+      <button id="btnTheme" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-layout">
+    <!-- Left / Start Sidebar: All 114 Surahs -->
+    <aside id="surahSidebar" class="surah-sidebar" aria-label="Surah list">
+      <div class="sidebar-head">
+        <div class="sidebar-title-row">
+          <h2 id="txtSurahsTitle">سورتیں</h2>
+          <button id="btnCloseSidebar" class="icon-btn sidebar-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <input id="surahSearch" class="search-input" type="search" placeholder="سورت تلاش کریں (نام یا نمبر)..." />
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" data-filter="all" type="button" id="filterAll">تمام</button>
+          <button class="filter-tab" data-filter="Meccan" type="button" id="filterMeccan">مکی</button>
+          <button class="filter-tab" data-filter="Medinan" type="button" id="filterMedinan">مدنی</button>
+        </div>
+      </div>
+      <div id="surahList" class="surah-list"></div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Quick Popular Surahs -->
+      <div class="quick-row" id="quickRow">
+        <span class="quick-label" id="txtQuickLabel">مشہور سورتیں:</span>
+        <div id="quickChips" style="display:flex;gap:8px;"></div>
+      </div>
+
+      <!-- Control Card -->
+      <section class="control-card">
+        <div class="surah-header-bar">
+          <div class="surah-heading">
+            <h2 class="surah-heading-ar" id="currentSurahAr">سُورَةُ ٱلْفَاتِحَةِ</h2>
+            <span class="surah-heading-en" id="currentSurahEn">1. Al-Faatiha · 7 Ayahs</span>
+          </div>
+          <div class="range-controls">
+            <label class="range-group">
+              <span id="txtFromAyah">آیت سے</span>
+              <select id="fromAyahSelect" class="range-select"></select>
+            </label>
+            <label class="range-group">
+              <span id="txtToAyah">آیت تک</span>
+              <select id="toAyahSelect" class="range-select"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="primary-actions">
+            <button id="btnRecord" class="btn btn-primary" type="button">
+              <span aria-hidden="true">🎤</span>
+              <span id="txtBtnRecord">تلاوت شروع کریں</span>
+            </button>
+            <button id="btnReset" class="btn" type="button">
+              <span aria-hidden="true">↺</span>
+              <span id="txtBtnReset">دوبارہ شروع</span>
+            </button>
+            <button id="btnHideMode" class="btn" type="button">
+              <span aria-hidden="true">👁</span>
+              <span id="txtBtnHide">حفظ موڈ (الفاظ چھپائیں)</span>
+            </button>
+            <button id="btnDemo" class="btn btn-sm" type="button">
+              <span aria-hidden="true">✨</span>
+              <span id="txtBtnDemo">غلطی ٹیسٹ (ڈیمو)</span>
+            </button>
+          </div>
+
+          <div class="secondary-tools">
+            <div class="segmented" role="group" aria-label="Script">
+              <button id="scriptUthmani" class="active" type="button">عثمانی</button>
+              <button id="scriptSimple" type="button">آسان رسم الخط</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Strictness">
+              <button id="strictFlex" class="active" type="button">آسان</button>
+              <button id="strictStrict" type="button">سخت</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Font size">
+              <button id="fontDown" type="button" aria-label="Smaller font">A-</button>
+              <button id="fontUp" type="button" aria-label="Larger font">A+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div class="status-left">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">تیار ہے — تلاوت کے لیے مائیک کا بٹن دبائیں</span>
+          </div>
+          <div class="audio-meter" id="audioMeter" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div id="noticeBanner" class="notice-banner" role="alert"></div>
+      </section>
+
+      <!-- Mushaf Display -->
+      <section class="mushaf-card">
+        <div id="mushafHifzNote" class="mushaf-hifz-note"></div>
+        <div id="mushafBismillah" class="mushaf-bismillah" style="display:none;">
+          بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+        </div>
+        <div id="mushafText" class="mushaf-text" dir="rtl"></div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="legend-swatch swatch-correct"></span><span id="legCorrect">درست لفظ</span></span>
+          <span class="legend-item"><span class="legend-swatch swatch-close"></span><span id="legClose">قریبی / تلفظ چیک کریں</span></span>
+          <span class="legend-item"><span class="legend-swatch swatch-sub"></span><span id="legSub">غلط لفظ پڑھا گیا</span></span>
+          <span class="legend-item"><span class="legend-swatch swatch-missed"></span><span id="legMissed">لفظ چھوٹ گیا</span></span>
+          <span class="legend-item"><span class="legend-swatch swatch-order"></span><span id="legOrder">آگے پیچھے</span></span>
+        </div>
+      </section>
+
+      <!-- Transcript & Report -->
+      <section class="bottom-grid">
+        <!-- Results & Mistakes -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3 id="txtResultsTitle">نتیجہ اور غلطیوں کی رپورٹ</h3>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val val-accuracy" id="statAccuracy">—</div>
+              <div class="stat-lbl" id="lblAccuracy">درستگی</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val val-correct" id="statCorrect">0</div>
+              <div class="stat-lbl" id="lblCorrect">درست</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val val-sub" id="statSub">0</div>
+              <div class="stat-lbl" id="lblSub">غلط لفظ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val val-missed" id="statMissed">0</div>
+              <div class="stat-lbl" id="lblMissed">چھوٹ گیا</div>
+            </div>
+          </div>
+
+          <h4 style="margin:6px 0 0;font-size:13.5px;color:var(--text-secondary);" id="txtMistakesTitle">آپ نے یہاں غلطیاں کی ہیں</h4>
+          <div id="mistakesList" class="mistakes-list"></div>
+        </div>
+
+        <!-- Live Heard Transcript + Manual Check + History -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3 id="txtHeardTitle">مائیک نے یہ سنا:</h3>
+          </div>
+          <div id="heardTranscript" class="transcript-live empty">یہاں آپ کی پڑھی ہوئی تلاوت کا عربی متن نظر آئے گا...</div>
+
+          <label for="manualInput" style="font-size:13px;font-weight:600;color:var(--text-secondary);" id="txtManualTitle">
+            یا دستی طور پر عربی متن لکھیں / پیسٹ کریں:
+          </label>
+          <textarea id="manualInput" class="manual-input" placeholder="یہاں آیات کا متن لکھ کر چیک کریں..."></textarea>
+          <div class="manual-actions">
+            <button id="btnManualCheck" class="btn btn-primary btn-sm" type="button">متن چیک کریں</button>
+            <span style="font-size:12px;color:var(--muted);" id="txtBismillahNote">
+              نوٹ: اعوذ باللہ اور بسم اللہ پڑھنے پر ایپ انہیں خود نظر انداز کرتی ہے۔
+            </span>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
+            <div class="panel-head">
+              <h3 id="txtHistoryTitle">پچھلی مشق کا ریکارڈ</h3>
+              <button id="btnClearHistory" class="btn btn-sm" type="button" style="height:28px;font-size:11.5px;">ریکارڈ صاف کریں</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honest Reminder -->
+      <section class="disclaimer-card">
+        <strong id="txtNoteTitle">اہم وضاحت:</strong>
+        <span id="txtNoteBody">یہ ایپ آپ کے حفظ کی مشق اور لفظی غلطیوں کے لیے مددگار ساتھی ہے۔ تجوید اور مخارج کی حتمی درستگی کے لیے ہمیشہ کسی مستند قاری یا استاد سے تلاوت سنوائیں۔</span>
+      </section>
+    </main>
+  </div>
+
+  <!-- Word Detail Tooltip -->
+  <div id="wordTooltip" class="word-tooltip" role="tooltip"></div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h2 id="helpTitle">استعمال کا طریقہ</h2>
+        <button id="btnCloseHelp" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <ol id="helpSteps"></ol>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="btnCloseHelpBottom" class="btn btn-primary btn-sm" type="button">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Complete Quran Dataset (114 Surahs, 6236 Ayahs) -->
+  <script src="data/quran_data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="arabic-matcher.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
