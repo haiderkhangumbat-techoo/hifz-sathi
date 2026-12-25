@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>حِفظ ساتھی — Hifz Sathi | Quran Recitation Mistake Checker</title>
   <meta name="description" content="Listen to Holy Quran recitation and highlight missed, substituted, or out-of-order words in Urdu and English." />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hifz Sathi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,7 +24,7 @@
   <header class="app-header">
     <div class="header-brand">
       <button id="btnMobileMenu" class="icon-btn mobile-menu-btn" type="button" aria-label="Surah Menu">☰</button>
-      <div class="brand-mark" aria-hidden="true">ق</div>
+      <img class="brand-mark" src="icons/icon-192.png" alt="Hifz Sathi" style="object-fit:cover;padding:0;" />
       <div class="brand-text">
         <h1 id="txtAppName">حِفظ ساتھی</h1>
         <p id="txtAppTagline">قرآنِ پاک سننے اور حفظ کی غلطیاں پکڑنے والی ایپ</p>
@@ -23,6 +32,7 @@
     </div>
 
     <div class="header-actions">
+      <button id="btnInstall" class="pill-btn" type="button" style="display:none;background:var(--primary);color:var(--primary-text);border-color:var(--primary);">انسٹال</button>
       <button id="btnHelp" class="pill-btn" type="button">رہنمائی</button>
       <button id="btnLang" class="pill-btn" type="button">EN</button>
       <button id="btnTheme" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
@@ -205,6 +215,9 @@
       <section class="disclaimer-card">
         <strong id="txtNoteTitle">اہم وضاحت:</strong>
         <span id="txtNoteBody">یہ ایپ آپ کے حفظ کی مشق اور لفظی غلطیوں کے لیے مددگار ساتھی ہے۔ تجوید اور مخارج کی حتمی درستگی کے لیے ہمیشہ کسی مستند قاری یا استاد سے تلاوت سنوائیں۔</span>
+        <div style="margin-top:6px;">
+          <a id="linkPrivacy" href="privacy.html" style="color:var(--primary);font-weight:600;text-decoration:none;">پرائیویسی پالیسی</a>
+        </div>
       </section>
     </main>
   </div>

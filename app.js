@@ -131,6 +131,8 @@
     el('txtAppName').textContent = dict.appName;
     el('txtAppTagline').textContent = dict.appTagline;
     el('btnLang').textContent = dict.langSwitch;
+    if (el('btnInstall')) el('btnInstall').textContent = dict.installBtn;
+    if (el('linkPrivacy')) el('linkPrivacy').textContent = dict.privacyPolicy;
     el('btnHelp').textContent = dict.helpBtn;
     el('txtSurahsTitle').textContent = dict.surahsTitle;
     el('surahSearch').placeholder = dict.searchPlaceholder;
@@ -971,6 +973,42 @@
     wireEvents();
     applyLanguage();
     renderMushaf();
+    setupPWA();
+  }
+
+  // ---- PWA Install & Offline Service Worker ----
+  let deferredInstallPrompt = null;
+
+  function setupPWA() {
+    const installBtn = el('btnInstall');
+    if (installBtn) {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.style.display = 'inline-flex';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        installBtn.style.display = 'none';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installBtn.style.display = 'none';
+      });
+    }
+
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
